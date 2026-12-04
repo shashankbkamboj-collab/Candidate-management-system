@@ -1,0 +1,366 @@
+
+<div class="dashboard-page">
+
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+
+    <div>
+      <h1>Dashboard</h1>
+      <p>Overview of your recruitment activities and candidate pipeline.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        class="secondary-button"
+        (click)="viewAllCandidates()"
+      >
+        View Candidates
+      </button>
+
+      <button
+        class="primary-button"
+        (click)="addCandidate()"
+      >
+        + Add Candidate
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading) {
+
+  <div class="dashboard-card loading-state">
+    Loading dashboard statistics...
+  </div>
+
+  }
+
+  <!-- Error -->
+  @else if (errorMessage) {
+
+  <div class="dashboard-card error-state">
+
+    <p>{{ errorMessage }}</p>
+
+    <button
+      class="primary-button"
+      (click)="loadDashboardData()"
+    >
+      Retry
+    </button>
+
+  </div>
+
+  }
+
+  @else {
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+
+    <div class="stat-card total-card">
+
+      <div class="stat-top">
+        <span class="stat-label">Total Candidates</span>
+        <span class="stat-icon">👥</span>
+      </div>
+
+      <h2>{{ totalCandidates }}</h2>
+
+      <p>All registered candidates</p>
+
+    </div>
+
+    <div class="stat-card applied-card">
+
+      <div class="stat-top">
+        <span class="stat-label">Applied</span>
+        <span class="stat-icon">📄</span>
+      </div>
+
+      <h2>{{ appliedCandidates }}</h2>
+
+      <p>New applications received</p>
+
+    </div>
+
+    <div class="stat-card shortlisted-card">
+
+      <div class="stat-top">
+        <span class="stat-label">Shortlisted</span>
+        <span class="stat-icon">⭐</span>
+      </div>
+
+      <h2>{{ shortlistedCandidates }}</h2>
+
+      <p>Candidates shortlisted</p>
+
+    </div>
+
+    <div class="stat-card selected-card">
+
+      <div class="stat-top">
+        <span class="stat-label">Selected</span>
+        <span class="stat-icon">✅</span>
+      </div>
+
+      <h2>{{ selectedCandidates }}</h2>
+
+      <p>Successfully selected</p>
+
+    </div>
+
+  </div>
+
+  <!-- Recruitment Pipeline -->
+  <div class="dashboard-card pipeline-card">
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Recruitment Pipeline</h2>
+        <p>Candidate distribution across recruitment stages.</p>
+      </div>
+
+      <span class="total-label">
+          {{ totalCandidates }} Total
+        </span>
+
+    </div>
+
+    <div class="pipeline-list">
+
+      <!-- Applied -->
+      <div class="pipeline-item">
+
+        <div class="pipeline-info">
+          <span>Applied</span>
+          <strong>{{ appliedCandidates }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill applied-fill"
+            [style.width.%]="getPercentage(appliedCandidates)"
+          ></div>
+        </div>
+
+        <small>{{ getPercentage(appliedCandidates) }}%</small>
+
+      </div>
+
+      <!-- Screening -->
+      <div class="pipeline-item">
+
+        <div class="pipeline-info">
+          <span>Screening</span>
+          <strong>{{ screeningCandidates }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill screening-fill"
+            [style.width.%]="getPercentage(screeningCandidates)"
+          ></div>
+        </div>
+
+        <small>{{ getPercentage(screeningCandidates) }}%</small>
+
+      </div>
+
+      <!-- Shortlisted -->
+      <div class="pipeline-item">
+
+        <div class="pipeline-info">
+          <span>Shortlisted</span>
+          <strong>{{ shortlistedCandidates }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill shortlisted-fill"
+            [style.width.%]="getPercentage(shortlistedCandidates)"
+          ></div>
+        </div>
+
+        <small>{{ getPercentage(shortlistedCandidates) }}%</small>
+
+      </div>
+
+      <!-- Interview -->
+      <div class="pipeline-item">
+
+        <div class="pipeline-info">
+          <span>Interview</span>
+          <strong>{{ interviewCandidates }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill interview-fill"
+            [style.width.%]="getPercentage(interviewCandidates)"
+          ></div>
+        </div>
+
+        <small>{{ getPercentage(interviewCandidates) }}%</small>
+
+      </div>
+
+      <!-- Selected -->
+      <div class="pipeline-item">
+
+        <div class="pipeline-info">
+          <span>Selected</span>
+          <strong>{{ selectedCandidates }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill selected-fill"
+            [style.width.%]="getPercentage(selectedCandidates)"
+          ></div>
+        </div>
+
+        <small>{{ getPercentage(selectedCandidates) }}%</small>
+
+      </div>
+
+      <!-- Rejected -->
+      <div class="pipeline-item">
+
+        <div class="pipeline-info">
+          <span>Rejected</span>
+          <strong>{{ rejectedCandidates }}</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill rejected-fill"
+            [style.width.%]="getPercentage(rejectedCandidates)"
+          ></div>
+        </div>
+
+        <small>{{ getPercentage(rejectedCandidates) }}%</small>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Recent Candidates -->
+  <div class="dashboard-card recent-card">
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Recent Candidates</h2>
+        <p>Recently added candidates in the system.</p>
+      </div>
+
+      <button
+        class="text-button"
+        (click)="viewAllCandidates()"
+      >
+        View All →
+      </button>
+
+    </div>
+
+    <div class="recent-table-container">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Designation</th>
+          <th>Experience</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        @for (candidate of recentCandidates; track candidate.id) {
+
+        <tr>
+
+          <td>
+            <strong>
+              {{ candidate.firstName }}
+              {{ candidate.lastName }}
+            </strong>
+
+            <small>{{ candidate.email }}</small>
+          </td>
+
+          <td>
+            {{ candidate.currentDesignation || '-' }}
+          </td>
+
+          <td>
+            {{ candidate.totalExperience }} Years
+          </td>
+
+          <td>
+            {{ candidate.location }}
+          </td>
+
+          <td>
+
+                  <span
+                    class="status"
+                    [class.applied]="candidate.status === 'APPLIED'"
+                    [class.screening]="candidate.status === 'SCREENING'"
+                    [class.shortlisted]="candidate.status === 'SHORTLISTED'"
+                    [class.interview]="candidate.status === 'INTERVIEW'"
+                    [class.selected]="candidate.status === 'SELECTED'"
+                    [class.rejected]="candidate.status === 'REJECTED'"
+                  >
+                    {{ candidate.status }}
+                  </span>
+
+          </td>
+
+          <td>
+
+            <button
+              class="view-button"
+              (click)="viewCandidate(candidate.id!)"
+            >
+              View
+            </button>
+
+          </td>
+
+        </tr>
+
+        }
+
+        @empty {
+
+        <tr>
+          <td colspan="6" class="empty-state">
+            No candidates available.
+          </td>
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

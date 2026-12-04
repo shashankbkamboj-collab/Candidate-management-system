@@ -1,0 +1,349 @@
+
+<div class="candidate-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <h1>Candidates</h1>
+      <p>Manage and track all your candidates in one place.</p>
+    </div>
+
+    <button class="add-button" (click)="addCandidate()">
+      + Add Candidate
+    </button>
+
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage) {
+  <div class="success-message">
+    {{ successMessage }}
+  </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+  <div class="error-message">
+    {{ errorMessage }}
+  </div>
+  }
+
+  <!-- Search and Filters -->
+  <div class="filter-section">
+
+    <div class="search-box">
+
+      <span>🔍</span>
+
+      <input
+        type="text"
+        placeholder="Search by name, email or mobile number..."
+        [value]="keyword"
+        (input)="keyword = $any($event.target).value"
+        (keyup.enter)="applyFilters()"
+      />
+
+    </div>
+
+    <select
+      [value]="selectedStatus"
+      (change)="selectedStatus = $any($event.target).value"
+    >
+
+      <option value="">All Statuses</option>
+      <option value="APPLIED">Applied</option>
+      <option value="SCREENING">Screening</option>
+      <option value="SHORTLISTED">Shortlisted</option>
+      <option value="INTERVIEW">Interview</option>
+      <option value="SELECTED">Selected</option>
+      <option value="REJECTED">Rejected</option>
+
+    </select>
+
+    <select
+      [value]="selectedLocation"
+      (change)="selectedLocation = $any($event.target).value"
+    >
+
+      <option value="">All Locations</option>
+
+      @for (location of locations; track location) {
+      <option [value]="location">
+        {{ location }}
+      </option>
+      }
+
+    </select>
+
+    <button class="filter-button" (click)="applyFilters()">
+      Search / Filter
+    </button>
+
+    <button class="reset-button" (click)="resetFilters()">
+      Reset
+    </button>
+
+  </div>
+
+  <!-- Candidate Count and Page Size -->
+  <div class="table-toolbar">
+
+    <div class="result-info">
+      Showing
+      <strong>{{ startRecord }}–{{ endRecord }}</strong>
+      of
+      <strong>{{ totalElements }}</strong>
+      candidates
+    </div>
+
+    <div class="page-size-control">
+
+      <label for="pageSize">Rows per page:</label>
+
+      <select
+        id="pageSize"
+        [value]="pageSize"
+        (change)="changePageSize($event)"
+      >
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+      </select>
+
+    </div>
+
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading) {
+
+  <div class="table-card">
+    <div class="loading-message">
+      Loading candidates...
+    </div>
+  </div>
+
+  }
+
+  @else {
+
+  <!-- Candidate Table -->
+  <div class="table-card">
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Mobile</th>
+          <th>Skills</th>
+          <th>Experience</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        @for (candidate of candidates; track candidate.id) {
+
+        <tr>
+
+          <td>
+            <strong>
+              {{ candidate.firstName }}
+              {{ candidate.lastName }}
+            </strong>
+
+            <small>
+              {{ candidate.email }}
+            </small>
+          </td>
+
+          <td>
+            {{ candidate.mobileNumber }}
+          </td>
+
+          <td>
+            {{ candidate.skills?.join(', ') || '-' }}
+          </td>
+
+          <td>
+            {{ candidate.totalExperience }} Years
+          </td>
+
+          <td>
+            {{ candidate.location }}
+          </td>
+
+          <td>
+
+                  <span
+                    class="status"
+                    [class.applied]="candidate.status === 'APPLIED'"
+                    [class.screening]="candidate.status === 'SCREENING'"
+                    [class.shortlisted]="candidate.status === 'SHORTLISTED'"
+                    [class.interview]="candidate.status === 'INTERVIEW'"
+                    [class.selected]="candidate.status === 'SELECTED'"
+                    [class.rejected]="candidate.status === 'REJECTED'"
+                  >
+                    {{ candidate.status }}
+                  </span>
+
+          </td>
+
+          <td>
+
+            <button
+              class="action-button"
+              (click)="viewCandidate(candidate.id!)"
+            >
+              View
+            </button>
+
+            <button
+              class="action-button"
+              (click)="editCandidate(candidate.id!)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="action-button delete-button"
+              (click)="confirmDelete(candidate)"
+              [disabled]="isDeleting"
+            >
+              Delete
+            </button>
+
+          </td>
+
+        </tr>
+
+        }
+
+        @empty {
+
+        <tr>
+          <td colspan="7" class="empty-state">
+            No candidates found.
+          </td>
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  }
+
+  <!-- Pagination Controls -->
+  @if (!isLoading && totalPages > 0) {
+
+  <div class="pagination-container">
+
+    <div class="pagination-info">
+      Page {{ currentPage + 1 }} of {{ totalPages }}
+    </div>
+
+    <div class="pagination-buttons">
+
+      <button
+        class="pagination-button"
+        (click)="previousPage()"
+        [disabled]="currentPage === 0"
+      >
+        Previous
+      </button>
+
+      @for (page of pageNumbers; track page) {
+
+      <button
+        class="pagination-button page-number"
+        [class.active]="currentPage === page"
+        (click)="goToPage(page)"
+      >
+        {{ page + 1 }}
+      </button>
+
+      }
+
+      <button
+        class="pagination-button"
+        (click)="nextPage()"
+        [disabled]="currentPage >= totalPages - 1"
+      >
+        Next
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+  <!-- Delete Confirmation Dialog -->
+  @if (candidateToDelete) {
+
+  <div class="modal-overlay">
+
+    <div class="delete-modal">
+
+      <h2>Delete Candidate</h2>
+
+      <p>
+        Are you sure you want to delete
+
+        <strong>
+          {{ candidateToDelete.firstName }}
+          {{ candidateToDelete.lastName }}
+        </strong>?
+      </p>
+
+      <p>This action cannot be undone.</p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="cancelDelete()"
+          [disabled]="isDeleting"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-delete-button"
+          (click)="deleteCandidate()"
+          [disabled]="isDeleting"
+        >
+
+          @if (isDeleting) {
+          Deleting...
+          } @else {
+          Yes, Delete
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

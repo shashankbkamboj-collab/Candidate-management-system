@@ -1,0 +1,230 @@
+
+<div class="details-page">
+
+  <!-- Header -->
+  <div class="details-header">
+
+    <div>
+      <h1>Candidate Details</h1>
+      <p>View complete candidate information and recruitment history.</p>
+    </div>
+
+    <button class="back-button" (click)="goBack()">
+      ← Back to Candidates
+    </button>
+
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading) {
+
+  <div class="details-card loading-state">
+    Loading candidate details...
+  </div>
+
+  }
+
+  <!-- Error -->
+  @else if (errorMessage) {
+
+  <div class="details-card error-state">
+
+    <p>{{ errorMessage }}</p>
+
+    <button class="back-button" (click)="goBack()">
+      Back to Candidates
+    </button>
+
+  </div>
+
+  }
+
+  <!-- Candidate Details -->
+  @else if (candidate) {
+
+  <!-- Candidate Profile -->
+  <div class="details-card profile-card">
+
+    <div class="profile-main">
+
+      <div class="profile-avatar">
+        {{ candidate.firstName.charAt(0) }}{{ candidate.lastName.charAt(0) }}
+      </div>
+
+      <div class="profile-info">
+
+        <h2>
+          {{ candidate.firstName }}
+          {{ candidate.lastName }}
+        </h2>
+
+        <p>{{ candidate.currentDesignation || 'Designation not provided' }}</p>
+
+        <span class="status"
+              [class.applied]="candidate.status === 'APPLIED'"
+              [class.screening]="candidate.status === 'SCREENING'"
+              [class.shortlisted]="candidate.status === 'SHORTLISTED'"
+              [class.interview]="candidate.status === 'INTERVIEW'"
+              [class.selected]="candidate.status === 'SELECTED'"
+              [class.rejected]="candidate.status === 'REJECTED'">
+            {{ candidate.status }}
+          </span>
+
+      </div>
+
+    </div>
+
+    <button class="edit-button" (click)="editCandidate()">
+      Edit Candidate
+    </button>
+
+  </div>
+
+  <!-- Personal Information -->
+  <div class="details-card">
+
+    <div class="section-heading">
+      <h2>Personal Information</h2>
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>First Name</label>
+        <p>{{ candidate.firstName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Last Name</label>
+        <p>{{ candidate.lastName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Email Address</label>
+        <p>{{ candidate.email }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Mobile Number</label>
+        <p>{{ candidate.mobileNumber }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Date of Birth</label>
+        <p>{{ candidate.dateOfBirth || '-' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Location</label>
+        <p>{{ candidate.location }}</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Professional Information -->
+  <div class="details-card">
+
+    <div class="section-heading">
+      <h2>Professional Information</h2>
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Total Experience</label>
+        <p>{{ candidate.totalExperience }} Years</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Current Company</label>
+        <p>{{ candidate.currentCompany || '-' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Current Designation</label>
+        <p>{{ candidate.currentDesignation || '-' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Notice Period</label>
+        <p>{{ candidate.noticePeriod }} Days</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Highest Qualification</label>
+        <p>{{ candidate.highestQualification }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Skills</label>
+        <p>{{ candidate.skills?.join(', ') || '-' }}</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Recruitment Information -->
+  <div class="details-card">
+
+    <div class="section-heading">
+      <h2>Recruitment Information</h2>
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Candidate Status</label>
+        <p>{{ candidate.status }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Resume</label>
+
+        @if (candidate.resumeUrl) {
+        <a
+          [href]="candidate.resumeUrl"
+          target="_blank"
+          rel="noopener noreferrer">
+          View Resume
+        </a>
+        } @else {
+        <p>-</p>
+        }
+
+      </div>
+
+      <div class="detail-item">
+        <label>Created At</label>
+        <p>
+          {{ candidate.createdAt
+          ? (candidate.createdAt | date:'medium')
+          : '-' }}
+        </p>
+      </div>
+
+      <div class="detail-item">
+        <label>Last Updated</label>
+        <p>
+          {{ candidate.updatedAt
+          ? (candidate.updatedAt | date:'medium')
+          : '-' }}
+        </p>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Recruiter Notes</label>
+        <p class="notes">
+          {{ candidate.recruiterNotes || 'No recruiter notes available.' }}
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

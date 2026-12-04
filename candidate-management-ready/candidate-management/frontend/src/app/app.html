@@ -1,0 +1,82 @@
+
+<div class="app-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <h2>TalentIQ</h2>
+    </div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+    <nav class="sidebar-menu">
+
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        class="menu-item"
+      >
+        <span>▦</span>
+        Dashboard
+      </a>
+
+      <a
+        routerLink="/candidates"
+        routerLinkActive="active"
+        class="menu-item"
+      >
+        <span>👥</span>
+        Candidates
+      </a>
+
+      <a
+        href="javascript:void(0)"
+        class="menu-item"
+      >
+        <span>⚙</span>
+        Settings
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="profile-avatar">SA</div>
+      <div>
+        <strong>Administrator</strong>
+        <small>Admin Account</small>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <header class="top-header">
+
+      <div>
+        <h1>Candidate Management System</h1>
+        <p>Manage your recruitment activities in one place.</p>
+      </div>
+
+      <div class="header-right">
+        <span class="notification">🔔</span>
+        <div class="header-avatar">SA</div>
+      </div>
+
+    </header>
+
+    <!-- Angular loads the selected page here -->
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+
+    <footer class="page-footer">
+      Candidate Management System © 2026
+    </footer>
+
+  </main>
+
+</div>
